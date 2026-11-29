@@ -7,17 +7,17 @@ export const pool = new Pool({
 });
 
 pool.on("error", (err) => {
-  console.error("Unexpected database pool error:", err);
+  console.error("Database pool error:", err);
 });
 
-// Transaction: "সব কাজ একসাথে হবে, নইলে কিছুই হবে না"
-export const withTransaction = async <T>(
-  work: (client: PoolClient) => Promise<T>
-): Promise<T> => {
+export async function withTransaction<T>(
+  callback: (client: PoolClient) => Promise<T>
+): Promise<T> {
   const client = await pool.connect();
+
   try {
     await client.query("BEGIN");
-    const result = await work(client);
+    const result = await callback(client);
     await client.query("COMMIT");
     return result;
   } catch (error) {
@@ -26,4 +26,4 @@ export const withTransaction = async <T>(
   } finally {
     client.release();
   }
-};
+}
