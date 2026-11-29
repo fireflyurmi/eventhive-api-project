@@ -27,7 +27,7 @@ export function errorHandler(
   if (pgErr?.code === "23505") {
     return res.status(409).json({
       success: false,
-      message: "Resource already exists",
+      message: "Email already registered",
     });
   }
 
